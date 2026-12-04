@@ -182,7 +182,7 @@ let englandCache = null;
 
 export default async () => {
   if (!process.env.FOOTBALL_DATA_API_KEY) {
-    throw createError({ statusCode: 500, message: 'FOOTBALL_DATA_API_KEY not set' });
+    throw createError({ statusCode: 503, message: 'Football not set up' });
   }
 
   const now = new Date();

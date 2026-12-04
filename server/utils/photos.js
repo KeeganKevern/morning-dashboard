@@ -22,14 +22,14 @@ export const usingDrive = () => !!process.env.PHOTOS_FOLDER_ID;
 // ---- Local folder (fallback) ----
 const listLocal = async () => {
   const dir = process.env.PHOTOS_DIR;
-  if (!dir) throw createError({ statusCode: 500, message: 'PHOTOS_FOLDER_ID or PHOTOS_DIR not set' });
+  if (!dir) throw createError({ statusCode: 503, message: 'Photos not set up' });
 
   let entries;
   try {
     entries = await readdir(dir, { withFileTypes: true });
   } catch (err) {
     console.error('Photos folder unreadable:', err.message);
-    throw createError({ statusCode: 500, message: 'Photos folder not found' });
+    throw createError({ statusCode: 503, message: 'Photos folder not found' });
   }
   return { dir, names: entries.filter(e => e.isFile() && photoType(e.name)).map(e => e.name).sort() };
 };

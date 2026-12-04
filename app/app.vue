@@ -27,7 +27,7 @@
           <FootballTable :table="footData.table ?? []" />
         </div>
         <div v-else class="shrink-0 py-8 flex justify-center items-center text-zinc-500 text-sm">
-          {{ footballLoading ? 'Loading football data...' : 'Failed to load football data' }}
+          {{ footballLoading ? 'Loading football data...' : footballError?.statusCode === 503 ? 'Football not set up' : 'Failed to load football data' }}
         </div>
         <div class="flex-1 min-h-0"><Stocks /></div>
       </div>
@@ -47,7 +47,7 @@ import Today from "~~/components/Today.vue";
 import Stocks from "~~/components/Stocks.vue";
 
 const titleDate = ref(null);
-const { data: footData, loading: footballLoading } = usePolled("/api/football", 60 * MINUTE);
+const { data: footData, error: footballError, loading: footballLoading } = usePolled("/api/football", 60 * MINUTE);
 const status = useRefreshStatus();
 
 // Keep the header date right if the dashboard is left on past midnight
