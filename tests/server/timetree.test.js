@@ -142,13 +142,34 @@ describe('recurring events', () => {
     expect(daysShown(ev, '2026-12-03', '2026-12-08')).toEqual(['2026-12-04']);
   });
 
-  // Probably wrong today; A5 fixes these
+  it('skips months without the date for a monthly event on the 31st, rather than rolling into the next month', () => {
+    const ev = event('DTSTART;VALUE=DATE:20261031', 'RRULE:FREQ=MONTHLY');
+    expect(daysShown(ev, '2026-10-31', '2027-05-31')).toEqual(['2026-10-31', '2026-12-31', '2027-01-31', '2027-03-31', '2027-05-31']);
+  });
+
+  it('skips February for a monthly event on the 30th', () => {
+    const ev = event('DTSTART:20270130T090000', 'RRULE:FREQ=MONTHLY');
+    expect(daysShown(ev, '2027-01-30', '2027-03-31')).toEqual(['2027-01-30', '2027-03-30']);
+  });
+
+  it('shows a yearly 29 February event in leap years only', () => {
+    const ev = event('DTSTART;VALUE=DATE:20240229', 'RRULE:FREQ=YEARLY');
+    expect(daysShown(ev, '2027-02-27', '2027-03-02')).toEqual([]);
+    expect(daysShown(ev, '2028-02-27', '2028-03-02')).toEqual(['2028-02-29']);
+  });
+
+  it('does not count a skipped month towards COUNT', () => {
+    const ev = event('DTSTART;VALUE=DATE:20261031', 'RRULE:FREQ=MONTHLY;COUNT=3');
+    expect(daysShown(ev, '2026-10-01', '2027-04-30')).toEqual(['2026-10-31', '2026-12-31', '2027-01-31']);
+  });
+
+  // Not handled, and not in the TimeTree export as of 04/12/2026. A moved
+  // occurrence arrives there as an EXDATE plus a separate one-off event.
   it.todo('moves a single occurrence overridden by RECURRENCE-ID: nothing on the old day, the new time on the new day');
   it.todo('puts FREQ=MONTHLY;BYDAY=2TU on the second Tuesday of each month');
   it.todo('puts FREQ=MONTHLY;BYDAY=-1FR on the last Friday of each month');
   it.todo('puts FREQ=MONTHLY;BYMONTHDAY=15 on the 15th of each month');
   it.todo('puts a YEARLY rule with BYDAY or BYMONTHDAY on the day it names');
-  it.todo('skips months without the date for a monthly event on the 31st, rather than rolling into the next month');
 });
 
 describe('UK clock changes', () => {
