@@ -1,7 +1,7 @@
 <template>
   <div class="relative w-full h-full overflow-hidden bg-zinc-900 border border-zinc-800 rounded-xl">
-    <div v-if="!current" class="h-full flex items-center justify-center text-sm" :class="error && !loading ? 'text-red-400' : 'text-zinc-500'">
-      {{ loading ? 'Loading photos...' : error ? 'Photos unavailable' : 'No photos in the folder yet' }}
+    <div v-if="!current" class="h-full flex items-center justify-center text-sm" :class="error && !notSetUp && !loading ? 'text-red-400' : 'text-zinc-500'">
+      {{ loading ? 'Loading photos...' : notSetUp ? error.data?.message ?? 'Photos not set up' : error ? 'Photos unavailable' : 'No photos in the folder yet' }}
     </div>
 
     <!-- Each photo fades in over the last, shown whole (letterboxed, never cropped) -->
@@ -23,6 +23,9 @@ const CHANGE_MS = MINUTE;
 
 // The folder list is checked hourly, so new photos appear within the hour
 const { data, error, loading } = usePolled('/api/photos', 60 * MINUTE);
+
+// A 503 means the folder isn't set up (or can't be found), not a failed refresh
+const notSetUp = computed(() => error.value?.statusCode === 503);
 
 const current = ref(null);
 
