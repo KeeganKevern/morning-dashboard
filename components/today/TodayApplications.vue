@@ -6,7 +6,7 @@
       <div class="shrink-0 flex flex-col gap-1">
         <div class="flex gap-1.5">
           <span class="chip bg-sky-400/15 text-sky-300">To review {{ source.data.value.review.length }}</span>
-          <span class="chip bg-amber-400/15 text-amber-300">To chase {{ source.data.value.chase.length }}</span>
+          <span class="chip bg-amber-400/15 text-amber-300">Interviews {{ source.data.value.interviews.length }}</span>
         </div>
         <div class="flex gap-1.5">
           <span class="chip bg-zinc-700/60 text-zinc-300">T={{ source.data.value.appliedTotal ?? '?' }}</span>
