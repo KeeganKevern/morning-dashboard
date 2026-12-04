@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # The PC's major version, where the build for the Pi is made. The Pi runs
+      # Node 20, which Vitest 5 and Nuxt 4.7 don't support.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm test
+
+      - run: npm run build
+
+      # Advisory only: a new critical advisory shows without blocking the PR
+      - run: npm audit --audit-level=critical
+        continue-on-error: true
