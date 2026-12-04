@@ -83,6 +83,10 @@ export const occursOn = (ev, today) => {
     else if (FREQ === 'YEARLY') d.setUTCFullYear(d.getUTCFullYear() + k * step);
     else return covers(first);
 
+    // A month or year without the start date (31 June, 29 February 2027) has no
+    // occurrence: setUTCMonth and setUTCFullYear would roll it into the next month
+    if ((FREQ === 'MONTHLY' || FREQ === 'YEARLY') && d.getUTCDate() !== base.getUTCDate()) continue;
+
     // Weekly rules with BYDAY repeat on each listed weekday of that week
     const days = FREQ === 'WEEKLY' && byDay
       ? byDay.map(wd => { const x = new Date(d); x.setUTCDate(x.getUTCDate() + ((WEEKDAYS.indexOf(wd) - d.getUTCDay() + 7) % 7)); return x; })
