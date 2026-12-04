@@ -5,11 +5,12 @@
 // a "Desktop app" OAuth client (which accepts the localhost redirect below).
 
 import { fileURLToPath } from 'node:url';
-import dotenv from 'dotenv';
+import { existsSync } from 'node:fs';
+import http from 'node:http';
 
 // Read the project's .env wherever the script is run from
-dotenv.config({ path: fileURLToPath(new URL('../.env', import.meta.url)) });
-import http from 'node:http';
+const envFile = fileURLToPath(new URL('../.env', import.meta.url));
+if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const PORT = 53682;
 const REDIRECT_URI = `http://localhost:${PORT}/oauth2callback`;
