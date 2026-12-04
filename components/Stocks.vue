@@ -55,12 +55,8 @@ const { data, loading } = usePolled('/api/stocks', 60 * MINUTE);
 const indices = computed(() => data.value?.indices ?? []);
 
 // Flick between the 7-day and 3-month change
-const periodIndex = ref(0);
+const periodIndex = useRotation(() => PERIODS.length, FLICK_MS);
 const period = computed(() => PERIODS[periodIndex.value]);
-
-let timer = null;
-onMounted(() => { timer = setInterval(() => (periodIndex.value = (periodIndex.value + 1) % PERIODS.length), FLICK_MS); });
-onBeforeUnmount(() => clearInterval(timer));
 
 const formatNumber = n => n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // Market dates are the trading day, so read them in UTC: "13 Nov"

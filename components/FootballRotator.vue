@@ -64,19 +64,9 @@ const cards = computed(() => {
   return list;
 });
 
-const index = ref(0);
-const current = computed(() => cards.value[index.value % cards.value.length] ?? {});
-
-let timer = null;
-onMounted(() => {
-  timer = setInterval(() => {
-    if (cards.value.length > 1) index.value = (index.value + 1) % cards.value.length;
-  }, ROTATE_MS);
-});
-onBeforeUnmount(() => clearInterval(timer));
-
-// A card can appear or disappear on refresh (England); stay in range
-watch(() => cards.value.length, n => { if (index.value >= n) index.value = 0; });
+// A card can appear or disappear on refresh (England)
+const index = useRotation(() => cards.value.length, ROTATE_MS);
+const current = computed(() => cards.value[index.value] ?? {});
 </script>
 
 <style>

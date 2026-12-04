@@ -68,15 +68,7 @@ const props = defineProps({
 const PAGE_SIZE = 10;
 const SLIDE_MS = 30 * 1000;
 
-const page = ref(0);
-const pageCount = computed(() => Math.max(1, Math.ceil(props.table.length / PAGE_SIZE)));
-const rows = computed(() => props.table.slice(page.value * PAGE_SIZE, (page.value + 1) * PAGE_SIZE));
-
-let timer = null;
-onMounted(() => {
-  timer = setInterval(() => (page.value = (page.value + 1) % pageCount.value), SLIDE_MS);
-});
-onBeforeUnmount(() => clearInterval(timer));
+const { page, rows } = usePages(toRef(() => props.table), PAGE_SIZE, SLIDE_MS);
 </script>
 
 <style>
