@@ -1,7 +1,7 @@
 // Job applications for the Today panel, from the job tracker Google Sheet.
 // Three lists, nothing else:
 //   - To review: rows with Status "To review"
-//   - To chase:  rows Keegan has set to "To chase" (nothing is chased by default)
+//   - Interviews: rows with Status "Interview"
 //   - Applied:   rows with Status "Applied" that were applied for in the last 14 days
 // plus appliedTotal: every application ever sent (Applied, To chase, Rejected,
 // Interview or Offer), however long ago.
@@ -62,7 +62,7 @@ export default async () => {
   const today = Date.parse(`${londonToday()}T00:00:00Z`);
   const daysSince = at => (at === null ? null : Math.round((today - at) / DAY));
   const review = [];
-  const chase = [];
+  const interviews = [];
   const applied = [];
   let appliedTotal = 0;
 
@@ -78,8 +78,8 @@ export default async () => {
       if (SENT.test(status)) appliedTotal++;
       if (status === 'To review') {
         review.push({ ...item, days: daysSince(lastActivity(row[cNotes], row[cFound])) });
-      } else if (status === 'To chase') {
-        chase.push({ ...item, days: daysSince(lastActivity(row[cNotes], row[cFound])) });
+      } else if (status === 'Interview') {
+        interviews.push({ ...item, days: daysSince(lastActivity(row[cNotes], row[cFound])) });
       } else if (status === 'Applied') {
         const days = daysSince(appliedDate(row[cNotes], row[cFound]));
         if (days !== null && days <= RECENT_DAYS) applied.push({ ...item, days });
@@ -90,8 +90,8 @@ export default async () => {
   // Oldest first for things waiting on Keegan; newest first for recent applications
   const oldestFirst = (a, b) => (b.days ?? -1) - (a.days ?? -1);
   review.sort(oldestFirst);
-  chase.sort(oldestFirst);
+  interviews.sort(oldestFirst);
   applied.sort((a, b) => a.days - b.days);
 
-  return { review, chase, applied, appliedTotal, recentDays: RECENT_DAYS, updated: new Date().toISOString() };
+  return { review, interviews, applied, appliedTotal, recentDays: RECENT_DAYS, updated: new Date().toISOString() };
 };
