@@ -4,9 +4,9 @@
     <div v-else-if="error && !weather" class="text-red-400 text-sm">{{ error }}</div>
     <div v-else-if="weather" class="flex flex-col gap-3 min-h-0">
 
-      <!-- Place, and when the rain is likely to start -->
+      <!-- Place and the day the forecast is for (tomorrow's after 18:00), and when the rain is likely to start -->
       <div class="flex items-baseline justify-between gap-3">
-        <span class="title-trim text-xs font-semibold tracking-widest uppercase text-zinc-400">{{ weather.location }}</span>
+        <span class="title-trim shrink-0 text-xs font-semibold tracking-widest uppercase text-zinc-400">{{ weather.location }} forecast<template v-if="weather.date"> · {{ shortDate(weather.date) }}</template></span>
         <span class="text-xs font-semibold truncate" :class="weather.rainLikely ? 'text-blue-400' : 'text-emerald-400'">{{ weather.summary }}</span>
       </div>
 
@@ -14,6 +14,8 @@
         <span class="text-4xl leading-none">{{ weather.current.icon }}</span>
         <div class="flex flex-col">
           <div class="flex items-baseline gap-2">
+            <!-- Current conditions, even when the forecast around them is tomorrow's -->
+            <span class="text-xs font-semibold tracking-widest uppercase text-zinc-400">Now</span>
             <span class="text-4xl font-light text-zinc-50">{{ Math.round(weather.current.temp) }}°</span>
             <span class="text-sm text-zinc-300">{{ weather.current.description }}</span>
           </div>
@@ -72,4 +74,10 @@
 <script setup>
 const { data: weather, loading, error: fetchError } = usePolled('/api/weather', 30 * MINUTE);
 const error = computed(() => (fetchError.value ? 'Failed to load weather' : null));
+
+// "Sat 5 Dec"
+const shortDate = iso =>
+  new Date(`${iso}T12:00:00Z`)
+    .toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+    .replace(',', '');
 </script>

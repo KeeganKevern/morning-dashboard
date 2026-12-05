@@ -105,6 +105,7 @@ export const shapeForecast = (data, now) => {
   return {
     location: 'York',
     day: showTomorrow ? 'Tomorrow' : 'Today',
+    date: forecastDate, // YYYY-MM-DD: the day the forecast is for
     high: temps.length ? Math.max(...temps) : null,
     low: temps.length ? Math.min(...temps) : null,
     summary: summarise(firstRain, ahead[0], showTomorrow),
