@@ -11,10 +11,12 @@ const SYMBOLS = [
 
 const YAHOO_BASE = 'https://query1.finance.yahoo.com/v8/finance/chart';
 const DAY = 24 * 60 * 60 * 1000;
+const CACHE_MS = 10 * 60 * 1000;
 
 const fetchIndexSummary = async ({ id, label, symbol }) => {
   const res = await $fetch(`${YAHOO_BASE}/${encodeURIComponent(symbol)}`, {
-    params: { range: '3mo', interval: '1d' }
+    params: { range: '3mo', interval: '1d' },
+    retry: 0
   });
 
   const result = res?.chart?.result?.[0];
@@ -46,7 +48,11 @@ const fetchIndexSummary = async ({ id, label, symbol }) => {
   };
 };
 
+let cache = null; // { data, at }
+
 export default async () => {
+  if (cache && Date.now() - cache.at < CACHE_MS) return cache.data;
+
   // One failing index shouldn't hide the others
   const results = await Promise.allSettled(SYMBOLS.map(fetchIndexSummary));
   const indices = results.filter(r => r.status === 'fulfilled').map(r => r.value);
@@ -56,8 +62,11 @@ export default async () => {
     .forEach(r => console.error('Stocks API error:', r.reason));
 
   if (!indices.length) {
+    if (cache) return cache.data; // keep the last figures rather than none
     throw createError({ statusCode: 502, message: 'Failed to fetch stock index data' });
   }
 
-  return { indices, updated: new Date().toISOString() };
+  const data = { indices, updated: new Date().toISOString() };
+  cache = { data, at: Date.now() };
+  return data;
 };
