@@ -49,7 +49,3 @@ export const googleAccessToken = async () => {
 
 export const googleGet = async (url, params) =>
   $fetch(url, { headers: { Authorization: `Bearer ${await googleAccessToken()}` }, params, retry: 0 });
-
-// Today's date in the UK as YYYY-MM-DD
-export const londonToday = (d = new Date()) =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(d);

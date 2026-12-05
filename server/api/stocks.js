@@ -1,5 +1,6 @@
 // Market summary for the stocks panel: each index's latest close and its
 // % change over the last 7 days and 3 months, from Yahoo Finance's (unofficial) chart API.
+import { DAY } from '../lib/ukTime.js';
 
 const SYMBOLS = [
   { id: 'sp500', label: 'S&P 500', symbol: '^GSPC' },
@@ -10,7 +11,6 @@ const SYMBOLS = [
 ];
 
 const YAHOO_BASE = 'https://query1.finance.yahoo.com/v8/finance/chart';
-const DAY = 24 * 60 * 60 * 1000;
 const CACHE_MS = 10 * 60 * 1000;
 
 const fetchIndexSummary = async ({ id, label, symbol }) => {

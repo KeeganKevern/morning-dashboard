@@ -6,17 +6,11 @@
 // ?theme=ocean-dark in the address previews a theme without changing .env.
 import { useServerHooks } from 'nuxt/server';
 import { getQuery } from 'h3';
+import { ukDayNumber } from '../lib/ukTime.js';
 
 const THEMES = ['standard-dark', 'green-trim-dark', 'ocean-dark', 'sunset-dark', 'burnt-orange-dark'];
-const DAY = 24 * 60 * 60 * 1000;
 
 const slug = name => String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-
-// Days since 1970 by the UK calendar date, so it changes at UK midnight
-const ukDayNumber = () => {
-  const ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
-  return Math.floor(Date.parse(`${ymd}T00:00:00Z`) / DAY);
-};
 
 export const pickTheme = setting => {
   const wanted = slug(setting);

@@ -1,6 +1,7 @@
 // Headlines for the two-line news ticker, from RSS and Atom feeds (no key).
 // Top line: world and local news. Bottom line: interests. Each line takes
 // the newest items from the last 24 hours and interleaves its categories.
+import { DAY } from '../lib/ukTime.js';
 
 const FEEDS = [
   { line: 'top', tag: 'NEWS', limit: 6, url: 'https://feeds.bbci.co.uk/news/rss.xml' },
@@ -14,7 +15,7 @@ const FEEDS = [
   { line: 'bottom', tag: 'AI', limit: 3, url: 'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml' }
 ];
 
-const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const MAX_AGE_MS = DAY;
 const CACHE_MS = 5 * 60 * 1000;
 
 // --- A small RSS/Atom reader: titles, links and dates are all we need ---
