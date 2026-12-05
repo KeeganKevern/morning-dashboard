@@ -35,6 +35,7 @@ suite('which day is shown', () => {
   it('shows today before 18:00, flagging the hours gone by', () => {
     const out = shapeForecast(forecast(), at(10));
     expect(out.day).toBe('Today');
+    expect(out.date).toBe(DAYS[0]);
     expect(out.hourly.map(h => h.time)).toEqual(Array.from({ length: 13 }, (_, i) => `${pad(i + 6)}:00`));
     expect(out.hourly.filter(h => h.past).map(h => h.time)).toEqual(['06:00', '07:00', '08:00', '09:00']);
     expect(out.periods.map(p => p.past)).toEqual([true, false, false]);
@@ -49,6 +50,7 @@ suite('which day is shown', () => {
   it('shows tomorrow from 18:00, with nothing flagged as past', () => {
     const out = shapeForecast(forecast(), at(18));
     expect(out.day).toBe('Tomorrow');
+    expect(out.date).toBe(DAYS[1]);
     expect(out.hourly.some(h => h.past)).toBe(false);
     expect([out.low, out.high]).toEqual([106, 118]);
     expect([out.current.sunrise, out.current.sunset]).toEqual(['08:07', '15:43']);
