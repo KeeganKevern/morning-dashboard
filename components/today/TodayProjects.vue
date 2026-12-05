@@ -1,17 +1,17 @@
 <template>
   <!-- KP next steps: two projects at a time, swapping to the next two -->
-  <section class="border-t border-zinc-800 pt-2.5">
+  <section v-if="!projectList.length" class="today-box h-[90px]">
     <p v-if="!source.data.value" class="note" :class="tone(source)">{{ status(source, 'Loading projects...') }}</p>
-    <p v-else-if="!projectList.length" class="note text-zinc-500">No active next steps</p>
-    <Transition v-else name="steps-fade" mode="out-in">
-      <div :key="stepPage" class="grid grid-cols-2 gap-2">
-        <div v-for="p in stepRows" :key="p.project" class="rounded-lg border border-zinc-800 px-2.5 py-1.5 min-w-0">
-          <span class="block text-[0.65rem] font-semibold uppercase tracking-wider text-blue-400 truncate">{{ p.project }}</span>
-          <p class="text-sm leading-snug text-zinc-100 line-clamp-2">{{ p.step }}</p>
-        </div>
-      </div>
-    </Transition>
+    <p v-else class="note text-zinc-500">No active next steps</p>
   </section>
+  <Transition v-else name="steps-fade" mode="out-in">
+    <div :key="stepPage" class="grid grid-cols-2 gap-[15px]">
+      <section v-for="p in stepRows" :key="p.project" class="today-box h-[90px]">
+        <span class="block truncate text-[0.7rem] uppercase tracking-widest text-zinc-400">{{ p.project }}</span>
+        <p class="line-clamp-2 text-[0.9rem] leading-snug text-zinc-50">{{ p.step }}</p>
+      </section>
+    </div>
+  </Transition>
 </template>
 
 <script setup>

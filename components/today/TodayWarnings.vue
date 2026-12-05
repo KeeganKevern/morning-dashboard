@@ -1,6 +1,6 @@
 <template>
   <!-- Met Office warnings: only shown when there are any -->
-  <div v-if="metWarnings.length" class="mb-2 flex flex-col gap-1">
+  <div v-if="metWarnings.length" class="flex flex-col gap-1">
     <div
       v-for="(w, i) in metWarnings"
       :key="i"

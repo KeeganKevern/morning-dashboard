@@ -8,8 +8,9 @@ It's a Nuxt 4 app (Tailwind 4, `node-server` preset). Each widget polls its own 
 
 | Widget | Source | Refresh |
 |---|---|---|
-| **Today: Calendar** | Today's and tomorrow's events from the shared TimeTree calendar, exported once a day to an `.ics` file. Flagged when the export is over 24 hours old. | 15 min |
-| **Today: Tasks** | Every open Google Task on every list: Urgent (late, or dated within 3 days) as tiles, then everything else. A task's Date is treated as the day it's needed by. | 5 min |
+| **Today: Clock** | A 24-hour seven-segment clock, by the screen's own time. | Each minute |
+| **Today: Calendar** | Today's and tomorrow's events, sliding between the two every 10 s, from the shared TimeTree calendar, exported once a day to an `.ics` file. Flagged when the export is over 24 hours old. | 15 min |
+| **Today: Tasks** | Every open Google Task on every list: Urgent (late, or dated within 3 days) as tiles, beside everything else to do. A task's Date is treated as the day it's needed by. | 5 min |
 | **Today: Applications** | The job tracker Google Sheet: To review, Interviews, the total ever sent, and applications from the last 14 days. | 30 min |
 | **Today: Project next steps** | The suggested next step from each Progress Overview page in Confluence (read only), two at a time. | 60 min |
 | **Today: Warnings** | Met Office weather warnings for Yorkshire & Humber, shown only when there are any. | 15 min |
