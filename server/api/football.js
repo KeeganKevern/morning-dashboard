@@ -103,19 +103,15 @@ const fetchFootballData = async () => {
 
 // --- England (TheSportsDB) ---
 
+// A failed lookup (the free key rate-limits hard) is reported, not thrown
 const sdbGet = async (file, params) => {
   try {
-    return await $fetch(`${SDB_BASE}/${file}`, { params, retry: 0 });
+    return { res: await $fetch(`${SDB_BASE}/${file}`, { params, retry: 0 }), failed: false };
   } catch (err) {
     console.error(`TheSportsDB ${file} failed:`, err.message);
-    sdbFailed = true;
-    return null;
+    return { res: null, failed: true };
   }
 };
-
-// Set when any lookup fails (the free key rate-limits hard), so the England
-// result is cached briefly and retried instead of kept for 6 hours
-let sdbFailed = false;
 
 // TheSportsDB times are UTC, usually without a zone marker
 const eventDate = e => {
@@ -127,8 +123,8 @@ const shortName = name => (name || '').replace(/ and /g, ' & ');
 
 // England's next fixture: the next-events lookup first, then the season lists
 // (the free key caps each list, so this can still miss fixtures)
-const findEnglandNext = async now => {
-  const next = await sdbGet('eventsnext.php', { id: ENGLAND_ID });
+const findEnglandNext = async (get, now) => {
+  const next = await get('eventsnext.php', { id: ENGLAND_ID });
   const fromNext = (next?.events || []).map(e => ({ e, at: eventDate(e) })).filter(x => x.at > now);
   if (fromNext.length) return fromNext.sort((a, b) => a.at - b.at)[0];
 
@@ -139,7 +135,7 @@ const findEnglandNext = async now => {
   const found = [];
   for (const league of ENGLAND_LEAGUES) {
     for (const s of seasons) {
-      const res = await sdbGet('eventsseason.php', { id: league, s });
+      const res = await get('eventsseason.php', { id: league, s });
       for (const e of res?.events || []) {
         if ((e.idHomeTeam === ENGLAND_ID || e.idAwayTeam === ENGLAND_ID) && eventDate(e) > now) {
           found.push({ e, at: eventDate(e) });
@@ -152,13 +148,21 @@ const findEnglandNext = async now => {
 };
 
 const fetchEngland = async now => {
+  // Local to this fetch, so no other request can clear it
+  let failed = false;
+  const get = async (file, params) => {
+    const result = await sdbGet(file, params);
+    if (result.failed) failed = true;
+    return result.res;
+  };
+
   const [nextFound, last] = await Promise.all([
-    findEnglandNext(now),
-    sdbGet('eventslast.php', { id: ENGLAND_ID })
+    findEnglandNext(get, now),
+    get('eventslast.php', { id: ENGLAND_ID })
   ]);
   const lastEvent = (last?.results || last?.events || [])[0];
 
-  return {
+  const data = {
     nextMatch: nextFound ? {
       at: nextFound.at.toISOString(),
       date: formatDate(nextFound.at),
@@ -173,12 +177,25 @@ const fetchEngland = async now => {
       score: `${lastEvent.intHomeScore ?? '-'} - ${lastEvent.intAwayScore ?? '-'}`
     } : null
   };
+  return { data, failed };
 };
 
 // --- Caches ---
 
 let footballCache = null; // { data, at }
-let englandCache = null;
+let englandCache = null; // { data, at, ttl }
+let englandPending = null;
+
+// Overlapping requests share one lookup. A result with a failed call in it is
+// cached briefly and retried instead of kept for 6 hours
+const refreshEngland = now => {
+  englandPending ??= fetchEngland(now)
+    .then(({ data, failed }) => {
+      englandCache = { data, at: Date.now(), ttl: failed ? ENGLAND_RETRY_MS : ENGLAND_CACHE_MS };
+    })
+    .finally(() => { englandPending = null; });
+  return englandPending;
+};
 
 export default async () => {
   if (!process.env.FOOTBALL_DATA_API_KEY) {
@@ -199,9 +216,7 @@ export default async () => {
 
   // England is optional: a TheSportsDB failure just leaves the card out
   if (!englandCache || Date.now() - englandCache.at > englandCache.ttl) {
-    sdbFailed = false;
-    const data = await fetchEngland(now);
-    englandCache = { data, at: Date.now(), ttl: sdbFailed ? ENGLAND_RETRY_MS : ENGLAND_CACHE_MS };
+    await refreshEngland(now);
   }
   const england = englandCache.data;
 
