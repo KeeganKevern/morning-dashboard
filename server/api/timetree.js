@@ -2,9 +2,10 @@
 // that timetree-exporter writes once a day (scripts/timetree-sync). TimeTree
 // has no official API, so a missing or stale file is reported, not hidden.
 import { readFile, stat } from 'node:fs/promises';
-import { dayAfter, eventsOn, parseEvents, ymd } from '../lib/timetree.js';
+import { dayAfter, eventsOn, parseEvents } from '../lib/timetree.js';
+import { DAY, ukDate } from '../lib/ukTime.js';
 
-const STALE_AFTER_MS = 24 * 60 * 60 * 1000; // a day without a fresh export
+const STALE_AFTER_MS = DAY; // a day without a fresh export
 
 // The answer only changes with a new export or a new day
 let cached = null; // { key, body }
@@ -20,7 +21,7 @@ export default async () => {
     throw createError({ statusCode: 503, message: 'TimeTree unavailable' });
   }
 
-  const today = ymd(new Date());
+  const today = ukDate();
   const status = () => ({
     stale: Date.now() - info.mtimeMs > STALE_AFTER_MS, // the export timer has stopped
     exported: info.mtime.toISOString(),

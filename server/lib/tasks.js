@@ -2,8 +2,9 @@
 //   - urgent: late, or dated within the next URGENT_DAYS days
 //   - rest:   dated later (soonest first), then undated ones (background tasks)
 
+import { DAY } from './ukTime.js';
+
 const URGENT_DAYS = 3;
-const DAY = 24 * 60 * 60 * 1000;
 
 // perList is [{ list, tasks }] as the Tasks API returns them; today is YYYY-MM-DD
 export const groupTasks = (perList, today) => {

@@ -1,7 +1,7 @@
 // Shaping the Open-Meteo forecast for the weather panel. Pure functions, apart
 // from londonNow's default, so they can be tested with fixed dates.
+import { ukDate, ukHour } from './ukTime.js';
 
-export const TZ = 'Europe/London';
 const FIRST_HOUR = 6;
 const LAST_HOUR = 18;
 // The blocks the day is split into: name, first hour, last hour
@@ -54,14 +54,7 @@ export const describe = (code, isDay) => {
 };
 
 // Local date (YYYY-MM-DD) and hour in London, whatever the server's own timezone
-export const londonNow = (d = new Date()) => {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-GB', {
-      timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'
-    }).formatToParts(d).map(p => [p.type, p.value])
-  );
-  return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) };
-};
+export const londonNow = (d = new Date()) => ({ date: ukDate(d), hour: ukHour(d) });
 
 // data is the Open-Meteo answer; now is { date, hour } in London
 export const shapeForecast = (data, now) => {

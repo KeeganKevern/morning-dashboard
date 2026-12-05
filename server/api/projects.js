@@ -1,10 +1,10 @@
 // Each KP project's suggested next step for the Today panel, read from the
 // "Progress Overview: <Project>" pages in Confluence (read-only; kk-update-docs
 // stays the only writer). Every active project, freshest next step first.
+import { DAY } from '../lib/ukTime.js';
 
 const PROJECTS_FOLDER = '15794197'; // KP > Projects
 const WARN_DAYS = 14;
-const DAY = 24 * 60 * 60 * 1000;
 
 // A scoped (read-only) token goes through Atlassian's API gateway, which
 // needs the site's cloud id; a classic token can use the site URL directly

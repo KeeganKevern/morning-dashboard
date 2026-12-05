@@ -3,6 +3,7 @@
 // The task's Date in the Tasks app is the only date Google shares with other
 // apps (its Deadline isn't), so the Date is treated as the day it's needed by.
 import { groupTasks } from '../lib/tasks.js';
+import { ukDate } from '../lib/ukTime.js';
 
 const TASKS_BASE = 'https://tasks.googleapis.com/tasks/v1';
 
@@ -25,7 +26,7 @@ export default async () => {
     throw createError({ statusCode: 502, message: 'Failed to reach Google Tasks' });
   }
 
-  const today = londonToday();
+  const today = ukDate();
   const perList = await Promise.all(lists.map(async l => ({ list: l, tasks: await openTasks(l.id) })));
 
   return { ...groupTasks(perList, today), updated: new Date().toISOString() };

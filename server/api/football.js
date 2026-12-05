@@ -2,6 +2,7 @@
 // match, the latest PL round's results (football-data.org) and England's
 // fixtures (TheSportsDB's free key). Cached on the server so reloads stay
 // under football-data.org's 10 requests a minute.
+import { DAY, ukDate, ukTime, ukWeekday } from '../lib/ukTime.js';
 
 const FD_BASE = 'https://api.football-data.org/v4';
 const SDB_BASE = 'https://www.thesportsdb.com/api/v1/json/123';
@@ -9,8 +10,6 @@ const LIVERPOOL_ID = 64;
 const ENGLAND_ID = '133914';
 // Nations League, friendlies, Euro qualifying, World Cup qualifying
 const ENGLAND_LEAGUES = ['4490', '4562', '5519', '5518'];
-const TZ = 'Europe/London';
-const DAY = 24 * 60 * 60 * 1000;
 
 const CACHE_MS = 10 * 60 * 1000;
 const ENGLAND_CACHE_MS = 6 * 60 * 60 * 1000;
@@ -25,13 +24,11 @@ const ordinal = n => {
   return 'th';
 };
 
-// "Sunday 22nd" and "16:30", always in UK time whatever the server's zone
+// "Sunday 22nd", by the UK date
 const formatDate = d => {
-  const weekday = d.toLocaleDateString('en-GB', { weekday: 'long', timeZone: TZ });
-  const day = Number(d.toLocaleDateString('en-GB', { day: 'numeric', timeZone: TZ }));
-  return `${weekday} ${day}${ordinal(day)}`;
+  const day = Number(ukDate(d).slice(8));
+  return `${ukWeekday(d)} ${day}${ordinal(day)}`;
 };
-const formatTime = d => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: TZ });
 
 const fdGet = (path, params) =>
   $fetch(`${FD_BASE}${path}`, {
@@ -91,7 +88,7 @@ const fetchFootballData = async () => {
       } : null,
       nextMatch: nextMatch ? {
         date: formatDate(new Date(nextMatch.utcDate)),
-        time: formatTime(new Date(nextMatch.utcDate)),
+        time: ukTime(new Date(nextMatch.utcDate)),
         home: nextMatch.homeTeam.tla,
         away: nextMatch.awayTeam.tla,
         competition: nextMatch.competition.name
@@ -166,7 +163,7 @@ const fetchEngland = async now => {
     nextMatch: nextFound ? {
       at: nextFound.at.toISOString(),
       date: formatDate(nextFound.at),
-      time: formatTime(nextFound.at),
+      time: ukTime(nextFound.at),
       home: shortName(nextFound.e.strHomeTeam),
       away: shortName(nextFound.e.strAwayTeam),
       competition: nextFound.e.strLeague

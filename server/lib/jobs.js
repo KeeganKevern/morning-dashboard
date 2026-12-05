@@ -1,10 +1,10 @@
 // Turning the job tracker's rows into the Today panel's lists, including reading
 // dates out of the free-text Notes column.
+import { DAY } from './ukTime.js';
 
 const RECENT_DAYS = 14;
 // Statuses that mean the application was sent
 const SENT = /^(applied|to chase|rejected|interview|offer)/i;
-const DAY = 24 * 60 * 60 * 1000;
 
 const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
 

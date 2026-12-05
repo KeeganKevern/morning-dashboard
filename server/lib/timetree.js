@@ -1,15 +1,11 @@
 // Reading the TimeTree .ics export: parsing, and working out which events fall
 // on a given UK day. Pure functions, so they can be tested with fixed dates.
+import { DAY, TZ, ukDate, ukTime } from './ukTime.js';
 
-const DAY = 24 * 60 * 60 * 1000;
-const TZ = 'Europe/London';
 const WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 
-// One formatter each: making a new one per call took ~10 s per request on a Pi 3
-const YMD = new Intl.DateTimeFormat('en-CA', { timeZone: TZ });
-const HM = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: TZ });
-export const ymd = d => YMD.format(d);
-const hm = d => HM.format(d);
+// The UK day an instant falls on, under the name this module's tests use
+export { ukDate as ymd };
 
 // The date after `day` (YYYY-MM-DD); noon avoids any clock-change edge
 export const dayAfter = day => new Date(Date.parse(`${day}T12:00:00Z`) + DAY).toISOString().slice(0, 10);
@@ -55,7 +51,7 @@ export const parseEvents = ics => {
 };
 
 // The day (YYYY-MM-DD, UK) an occurrence starts on
-const startDay = s => (s.allDay ? s.day : ymd(s.at));
+const startDay = s => (s.allDay ? s.day : ukDate(s.at));
 
 // Does a (possibly recurring) event have an occurrence on `today`?
 export const occursOn = (ev, today) => {
@@ -63,7 +59,7 @@ export const occursOn = (ev, today) => {
   const lengthDays = ev.end && ev.start.allDay && ev.end.allDay
     ? Math.max(1, Math.round((Date.parse(ev.end.day) - Date.parse(ev.start.day)) / DAY))
     : 1;
-  const covers = day => day <= today && today < ymd(new Date(Date.parse(`${day}T12:00:00Z`) + lengthDays * DAY));
+  const covers = day => day <= today && today < ukDate(new Date(Date.parse(`${day}T12:00:00Z`) + lengthDays * DAY));
 
   if (!ev.rrule) return covers(first);
 
@@ -110,7 +106,7 @@ export const eventsOn = (all, day) => all
   .map(ev => ({
     title: ev.title || '(no title)',
     allDay: ev.start.allDay,
-    time: ev.start.allDay ? null : hm(ev.start.at),
-    endTime: !ev.start.allDay && ev.end && !ev.end.allDay ? hm(ev.end.at) : null
+    time: ev.start.allDay ? null : ukTime(ev.start.at),
+    endTime: !ev.start.allDay && ev.end && !ev.end.allDay ? ukTime(ev.end.at) : null
   }))
   .sort((a, b) => (a.allDay === b.allDay ? (a.time || '').localeCompare(b.time || '') : a.allDay ? -1 : 1));

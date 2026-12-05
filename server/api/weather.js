@@ -2,7 +2,8 @@
 // Shows current conditions plus an hourly strip from 06:00 to 18:00:
 // today's until 18:00, then tomorrow's.
 
-import { TZ, londonNow, shapeForecast } from '../lib/weather.js';
+import { TZ } from '../lib/ukTime.js';
+import { londonNow, shapeForecast } from '../lib/weather.js';
 
 const LAT = 53.9755;
 const LON = -1.0908;

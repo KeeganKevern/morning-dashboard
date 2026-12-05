@@ -6,6 +6,7 @@
 // plus appliedTotal: every application ever sent (Applied, To chase, Rejected,
 // Interview or Offer), however long ago.
 import { summariseTracker } from '../lib/jobs.js';
+import { ukDate } from '../lib/ukTime.js';
 
 const SHEETS_BASE = 'https://sheets.googleapis.com/v4/spreadsheets';
 const TABS = ['Office', 'Careers', 'Other', 'Remote', 'Engineering'];
@@ -25,5 +26,5 @@ export default async () => {
     throw createError({ statusCode: 502, message: 'Failed to read the job tracker' });
   }
 
-  return { ...summariseTracker(res.valueRanges, TABS, londonToday()), updated: new Date().toISOString() };
+  return { ...summariseTracker(res.valueRanges, TABS, ukDate()), updated: new Date().toISOString() };
 };
