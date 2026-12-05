@@ -1,28 +1,28 @@
 <template>
-  <div class="bg-zinc-900 border border-zinc-800 rounded-xl text-zinc-50 w-full h-full p-3 flex flex-col min-h-0">
-    <div class="flex items-baseline justify-between mb-2">
-      <span class="title-trim text-xs font-semibold tracking-widest uppercase text-zinc-400">Today</span>
-      <span v-if="projects.data.value?.warning" class="text-[0.65rem] font-semibold text-amber-400">{{ projects.data.value.warning }}</span>
-    </div>
+  <div class="bg-zinc-900 border border-zinc-800 rounded-xl text-zinc-50 w-full h-full p-[15px] flex flex-col gap-[15px] min-h-0">
+    <p v-if="projects.data.value?.warning" class="note text-right font-semibold text-amber-400">{{ projects.data.value.warning }}</p>
 
     <TodayWarnings :source="warnings" />
 
-    <!-- One column pinned to the panel width, so a long title is cut off rather than widening it -->
-    <div class="flex-1 min-h-0 grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto_auto] gap-y-3">
-      <!-- Calendar and tasks lead the panel -->
-      <div class="min-h-0 grid grid-cols-[minmax(0,3fr)_minmax(0,7fr)] gap-x-5">
-        <TodayCalendar :source="events" />
-        <TodayTasks :source="tasks" />
-      </div>
-
-      <TodayApplications :source="jobs" />
-      <TodayProjects :source="projects" />
+    <!-- The time and the day's events lead the panel -->
+    <div class="shrink-0 h-[250px] grid grid-cols-[368px_minmax(0,1fr)] gap-[15px]">
+      <TodayClock />
+      <TodayCalendar :source="events" />
     </div>
+
+    <!-- One column pinned to the panel width, so a long title wraps rather than widening it -->
+    <div class="flex-1 min-h-0 grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
+      <TodayTasks :source="tasks" />
+    </div>
+
+    <TodayApplications :source="jobs" />
+    <TodayProjects :source="projects" />
   </div>
 </template>
 
 <script setup>
 import TodayWarnings from './today/TodayWarnings.vue';
+import TodayClock from './today/TodayClock.vue';
 import TodayCalendar from './today/TodayCalendar.vue';
 import TodayTasks from './today/TodayTasks.vue';
 import TodayApplications from './today/TodayApplications.vue';

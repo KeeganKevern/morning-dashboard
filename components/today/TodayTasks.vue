@@ -1,37 +1,38 @@
 <template>
-  <!-- Google Tasks: urgent ones as large tiles, with everything else underneath -->
-  <section class="min-h-0 flex flex-col">
-    <h3 class="section-title section-title-main">Tasks</h3>
-    <p v-if="!source.data.value" class="note" :class="tone(source)">{{ status(source, 'Loading tasks...') }}</p>
-    <div v-else class="flex-1 min-h-0 flex flex-col">
-      <!-- Up to half the height; scrolls if there are more urgent tasks than fit -->
-      <div class="min-h-0 max-h-[50%] flex flex-col">
-        <p class="group-label text-red-400">Urgent</p>
-        <p v-if="!source.data.value.urgent.length" class="note text-zinc-500">Nothing urgent</p>
-        <AutoScroll v-else>
-          <ul class="grid grid-cols-2 gap-1.5">
-            <li v-for="t in source.data.value.urgent" :key="t.id" class="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 leading-tight">
-              <span class="block text-lg text-zinc-50 break-words">{{ t.title }}</span>
-              <span class="block text-xs mt-0.5" :class="t.overdue ? 'text-red-400' : 'text-amber-400'">{{ urgentWhen(t) }}</span>
-            </li>
-          </ul>
-        </AutoScroll>
-      </div>
-      <div class="flex-1 min-h-0 flex flex-col border-t border-zinc-800 mt-2.5 pt-2">
-        <p class="group-label text-zinc-400">All tasks</p>
-        <p v-if="!source.data.value.rest.length" class="note text-zinc-500">Nothing else</p>
-        <AutoScroll>
-          <!-- Two columns, filled left to right (CSS columns spill sideways inside AutoScroll) -->
-          <ul class="grid grid-cols-2 gap-x-6 gap-y-1.5">
-            <li v-for="t in source.data.value.rest" :key="t.id" class="min-w-0 leading-tight">
-              <span class="block text-lg break-words" :class="t.due ? 'text-zinc-100' : 'text-zinc-400'">{{ t.title }}</span>
-              <span v-if="t.due" class="block text-xs text-zinc-500">by {{ dayMonth(t.due) }}</span>
-            </li>
-          </ul>
-        </AutoScroll>
-      </div>
-    </div>
+  <!-- Google Tasks: urgent ones as tiles on the left, everything else to do on the right -->
+  <section v-if="!source.data.value" class="today-box">
+    <p class="note" :class="tone(source)">{{ status(source, 'Loading tasks...') }}</p>
   </section>
+  <div v-else class="min-h-0 grid grid-cols-2 gap-[15px]">
+    <section class="today-box flex flex-col">
+      <h3 class="today-label"><span>Urgent</span><span>{{ source.data.value.urgent.length }}</span></h3>
+      <p v-if="!source.data.value.urgent.length" class="text-[1.05rem] text-zinc-500">Nothing urgent</p>
+      <AutoScroll v-else>
+        <ul class="flex flex-col gap-2">
+          <li v-for="t in source.data.value.urgent" :key="t.id" class="rounded-lg border border-zinc-600 bg-zinc-950 px-3 py-2 leading-tight">
+            <span class="block break-words text-[1.15rem] text-zinc-50">{{ t.title }}</span>
+            <span class="block mt-0.5 text-[0.75rem]" :class="t.overdue ? 'text-red-400' : 'text-amber-400'">{{ urgentWhen(t) }}</span>
+          </li>
+        </ul>
+      </AutoScroll>
+    </section>
+
+    <section class="today-box flex flex-col">
+      <h3 class="today-label"><span>To do</span><span>{{ source.data.value.rest.length }}</span></h3>
+      <p v-if="!source.data.value.rest.length" class="text-[1.05rem] text-zinc-500">Nothing else</p>
+      <AutoScroll v-else>
+        <ul>
+          <li v-for="t in source.data.value.rest" :key="t.id" class="flex gap-2.5 py-[3px] leading-tight">
+            <span class="mt-1 size-[15px] shrink-0 rounded-[3px] border-2 border-zinc-500" />
+            <span class="min-w-0">
+              <span class="block break-words text-[1.05rem] text-zinc-50">{{ t.title }}</span>
+              <span v-if="t.due" class="block text-[0.75rem] leading-tight text-zinc-400">by {{ dayMonth(t.due) }}</span>
+            </span>
+          </li>
+        </ul>
+      </AutoScroll>
+    </section>
+  </div>
 </template>
 
 <script setup>
