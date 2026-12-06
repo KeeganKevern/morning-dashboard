@@ -1,17 +1,27 @@
-// Shared Google sign-in: swaps the stored refresh token for an access token
+// Shared Google sign-in: swaps a stored refresh token for an access token
 // (read-only Tasks, Sheets and Drive) and reuses it until shortly before expiry.
+// The main account uses GOOGLE_REFRESH_TOKEN. A second account (Tasks only) uses
+// GOOGLE_REFRESH_TOKEN_2, and is asked for by passing '2' as the account.
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
-let cached = null; // { token, expiresAt }
+const cached = new Map(); // account -> { token, expiresAt }
 
-export const googleAccessToken = async () => {
-  if (cached && Date.now() < cached.expiresAt) return cached.token;
+const tokenSetting = account => `GOOGLE_REFRESH_TOKEN${account ? `_${account}` : ''}`;
 
-  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN } = process.env;
-  // Unset, or still the example values from .env.example
-  const missing = v => !v || /^(your_|obtained_by)/.test(v);
-  if ([GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN].some(missing)) {
+// Unset, or still the example values from .env.example
+const missing = v => !v || /^(your_|obtained_by)/.test(v);
+
+// Whether this account's refresh token is in .env
+export const googleAccountSet = account => !missing(process.env[tokenSetting(account)]);
+
+export const googleAccessToken = async (account = '') => {
+  const hit = cached.get(account);
+  if (hit && Date.now() < hit.expiresAt) return hit.token;
+
+  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
+  const refreshToken = process.env[tokenSetting(account)];
+  if ([GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, refreshToken].some(missing)) {
     throw createError({ statusCode: 503, message: 'Google sign-in not set up' });
   }
 
@@ -20,7 +30,7 @@ export const googleAccessToken = async () => {
     body: new URLSearchParams({
       client_id: GOOGLE_CLIENT_ID,
       client_secret: GOOGLE_CLIENT_SECRET,
-      refresh_token: GOOGLE_REFRESH_TOKEN,
+      refresh_token: refreshToken,
       grant_type: 'refresh_token'
     }),
     retry: 0
@@ -39,13 +49,14 @@ export const googleAccessToken = async () => {
       res = await request();
     }
     // Refresh a minute early so a token never expires mid-request
-    cached = { token: res.access_token, expiresAt: Date.now() + (res.expires_in - 60) * 1000 };
-    return cached.token;
+    const entry = { token: res.access_token, expiresAt: Date.now() + (res.expires_in - 60) * 1000 };
+    cached.set(account, entry);
+    return entry.token;
   } catch (err) {
-    console.error('Google token refresh error:', err?.data ?? err.message);
+    console.error(`Google token refresh error (account ${account || 'main'}):`, err?.data ?? err.message);
     throw createError({ statusCode: 502, message: 'Google sign-in failed' });
   }
 };
 
-export const googleGet = async (url, params) =>
-  $fetch(url, { headers: { Authorization: `Bearer ${await googleAccessToken()}` }, params, retry: 0 });
+export const googleGet = async (url, params, account = '') =>
+  $fetch(url, { headers: { Authorization: `Bearer ${await googleAccessToken(account)}` }, params, retry: 0 });

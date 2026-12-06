@@ -6,6 +6,7 @@
   <div v-else class="min-h-0 grid grid-cols-2 gap-[15px]">
     <section class="today-box flex flex-col">
       <h3 class="today-label"><span>Urgent</span><span>{{ source.data.value.urgent.length }}</span></h3>
+      <p v-if="source.data.value.unavailable" class="text-[0.75rem] text-red-400">One Google account's tasks are missing</p>
       <p v-if="!source.data.value.urgent.length" class="text-[1.05rem] text-zinc-500">Nothing urgent</p>
       <AutoScroll v-else>
         <ul class="flex flex-col gap-2">

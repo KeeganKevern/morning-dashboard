@@ -52,6 +52,7 @@ npm run dev             # http://localhost:3000
 | `FOOTBALL_DATA_API_KEY` | [football-data.org](https://www.football-data.org/) key (free tier) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | A Google OAuth client of type "Desktop app", in a Cloud project with the Tasks, Sheets, and Drive APIs enabled. One read-only sign-in covers all three. |
 | `GOOGLE_REFRESH_TOKEN` | Made with `node scripts/get-google-refresh-token.js` (see [Renewing the tokens](#renewing-the-tokens)) |
+| `GOOGLE_REFRESH_TOKEN_2` | Optional. A second Google account whose open tasks join the Today panel's Urgent and To do lists. Read-only Tasks only. Made with `node scripts/get-google-refresh-token.js --account 2`. If only one account can be reached, the other's tasks are shown with a note that some are missing. |
 | `JOB_TRACKER_SHEET_ID` | The job tracker Google Sheet's ID (from its URL). All five tabs are read. |
 | `PHOTOS_FOLDER_ID` | The shared Drive "Dashboard Photos" folder's ID (from its URL) |
 | `PHOTOS_DIR` | Optional, used only without `PHOTOS_FOLDER_ID`: a local folder of jpg, png, or webp photos |
@@ -140,6 +141,7 @@ After changing any of these in `.env`, run `.\scripts\deploy.ps1 -NoBuild` to se
   1. Add `http://localhost:53682/oauth2callback` as a redirect URI on the OAuth client, if it isn't there already.
   2. With `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`, run `node scripts/get-google-refresh-token.js`.
   3. Open the printed URL, sign in, grant the read-only access, and copy the printed `GOOGLE_REFRESH_TOKEN` into `.env`.
+  4. For the second account's `GOOGLE_REFRESH_TOKEN_2`, run `node scripts/get-google-refresh-token.js --account 2` and sign in as that account (the Today panel shows a note when its tasks are missing).
 - **Confluence** (project next steps): Atlassian API tokens last at most a year, and the Today panel warns 14 days before `ATLASSIAN_TOKEN_EXPIRES`. Make a new read-only scoped token in your Atlassian account's security settings, then update `ATLASSIAN_API_TOKEN` and `ATLASSIAN_TOKEN_EXPIRES`.
 - **TimeTree:** if the password changes, update `TIMETREE_PASSWORD`. The calendar shows "out of date" when the daily export has failed for 24 hours.
 - **football-data.org:** the key doesn't expire. Replace `FOOTBALL_DATA_API_KEY` only if it's regenerated.
