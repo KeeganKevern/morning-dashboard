@@ -9,6 +9,15 @@ const group = (tasks, today = TODAY) => groupTasks([{ list: { title: 'Home' }, t
 const ids = items => items.map(t => t.id);
 
 describe('groupTasks', () => {
+  it('merges lists from two accounts into the same groups', () => {
+    const out = groupTasks([
+      { list: { title: 'Home' }, tasks: [task('a', '2026-12-05')] },
+      { list: { title: 'Partner' }, tasks: [task('2:a', '2026-12-04'), task('2:b', null)] }
+    ], TODAY);
+    expect(ids(out.urgent)).toEqual(['2:a', 'a']);
+    expect(ids(out.rest)).toEqual(['2:b']);
+  });
+
   it('marks a late task as urgent and overdue', () => {
     expect(group([task('late', '2026-12-03')]).urgent).toEqual([
       { id: 'late', title: 'late', list: 'Home', due: '2026-12-03', daysLeft: -1, overdue: true }
