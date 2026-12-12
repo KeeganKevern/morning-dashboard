@@ -17,7 +17,7 @@ It's a Nuxt 4 app (Tailwind 4, `node-server` preset). Each widget polls its own 
 | **Weather** | York from [Open-Meteo](https://open-meteo.com/) (no key): current conditions and 06:00–18:00 hourly, tomorrow's after 18:00. | 30 min |
 | **Photos** | A random photo every minute from the shared Google Drive "Dashboard Photos" folder, as 800px thumbnails. | List hourly |
 | **Football** | Liverpool, England, and the latest Premier League round rotating every 15 s above a half-height table (football-data.org; England from TheSportsDB's free key). | 60 min |
-| **Markets** | S&P 500, NASDAQ, FTSE 100, and Vanguard LifeStrategy 100% Equity (Acc): 7-day and 3-month change, from Yahoo Finance. | 60 min |
+| **Markets** | S&P 500, NASDAQ, FTSE 100, and Vanguard LifeStrategy 100% Equity (Acc): 1-day, 7-day, and 3-month change, from Yahoo Finance. | 60 min |
 | **News ticker** | Two lines from RSS feeds: BBC News and York on top; Liverpool, Premier League, electrical, and AI below. | 15 min |
 
 A failed refresh keeps the last data on screen and tries again after 2 minutes. The top-left label shows the latest refresh and how many sources are retrying. A widget whose keys aren't set up says "not set up" instead.
