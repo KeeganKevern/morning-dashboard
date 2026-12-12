@@ -30,6 +30,7 @@ const TAG_COLOURS = {
   YORK: 'text-amber-400',
   LFC: 'text-red-400',
   PL: 'text-purple-400',
+  BIKE: 'text-orange-400',
   ELEC: 'text-yellow-300',
   AI: 'text-emerald-400'
 };
