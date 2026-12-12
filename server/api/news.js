@@ -1,18 +1,21 @@
 // Headlines for the two-line news ticker, from RSS and Atom feeds (no key).
-// Top line: world and local news. Bottom line: interests. Each line takes
-// the newest items from the last 24 hours and interleaves its categories.
+// Top line: world and local news. Bottom line: interests. Each line takes a
+// few recent items per feed and interleaves its categories.
 import { DAY } from '../lib/ukTime.js';
 
 const FEEDS = [
-  { line: 'top', tag: 'NEWS', limit: 6, url: 'https://feeds.bbci.co.uk/news/rss.xml' },
+  // keepOrder: the BBC lists its lead stories first, so take those, not the newest
+  { line: 'top', tag: 'NEWS', limit: 6, keepOrder: true, url: 'https://feeds.bbci.co.uk/news/rss.xml' },
   { line: 'top', tag: 'YORK', limit: 2, url: 'https://feeds.bbci.co.uk/news/england/york_and_north_yorkshire/rss.xml' },
   { line: 'bottom', tag: 'LFC', limit: 3, url: 'https://feeds.bbci.co.uk/sport/football/teams/liverpool/rss.xml' },
   { line: 'bottom', tag: 'PL', limit: 3, url: 'https://feeds.bbci.co.uk/sport/football/premier-league/rss.xml' },
+  // MCN posts in bursts and not at weekends, so it gets a longer window
+  { line: 'bottom', tag: 'BIKE', limit: 2, maxAge: 3 * DAY, url: 'https://www.motorcyclenews.com/news/rss/' },
   // Current± and Electrical Review have no RSS feed; these are the nearest equivalents
-  { line: 'bottom', tag: 'ELEC', limit: 3, url: 'https://www.energylivenews.com/feed/' },
-  { line: 'bottom', tag: 'ELEC', limit: 3, url: 'https://www.electricaltimes.co.uk/feed/' },
-  { line: 'bottom', tag: 'AI', limit: 3, url: 'https://feeds.bbci.co.uk/news/technology/rss.xml' },
-  { line: 'bottom', tag: 'AI', limit: 3, url: 'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml' }
+  { line: 'bottom', tag: 'ELEC', limit: 2, url: 'https://www.energylivenews.com/feed/' },
+  { line: 'bottom', tag: 'ELEC', limit: 2, url: 'https://www.electricaltimes.co.uk/feed/' },
+  { line: 'bottom', tag: 'AI', limit: 2, url: 'https://the-decoder.com/feed/' },
+  { line: 'bottom', tag: 'AI', limit: 2, url: 'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml' }
 ];
 
 const MAX_AGE_MS = DAY;
@@ -52,10 +55,12 @@ const fetchFeed = async feed => {
     timeout: 10000,
     retry: 0
   });
-  const cutoff = Date.now() - MAX_AGE_MS;
-  return parseFeed(xml)
-    .filter(i => i.published.getTime() >= cutoff)
-    .sort((a, b) => b.published - a.published)
+  const cutoff = Date.now() - (feed.maxAge ?? MAX_AGE_MS);
+  const recent = parseFeed(xml).filter(i => i.published.getTime() >= cutoff);
+  if (!feed.keepOrder) recent.sort((a, b) => b.published - a.published);
+  // The BBC front page can list a story twice, which would waste a place
+  const unique = new Map(recent.map(i => [i.title.toLowerCase(), i]));
+  return [...unique.values()]
     .slice(0, feed.limit)
     .map(i => ({ tag: feed.tag, title: i.title, url: i.link, published: i.published.toISOString() }));
 };
