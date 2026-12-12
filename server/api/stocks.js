@@ -1,5 +1,5 @@
 // Market summary for the stocks panel: each index's latest close and its
-// % change over the last 7 days and 3 months, from Yahoo Finance's (unofficial) chart API.
+// % change over the last day, 7 days and 3 months, from Yahoo Finance's (unofficial) chart API.
 import { DAY } from '../lib/ukTime.js';
 
 const SYMBOLS = [
@@ -31,6 +31,8 @@ const fetchIndexSummary = async ({ id, label, symbol }) => {
 
   const first = points[0];
   const last = points[points.length - 1];
+  // 1-day change: against the latest close from an earlier date (Yahoo can repeat today)
+  const dayBefore = [...points].reverse().find(p => Math.floor(p.at / DAY) < Math.floor(last.at / DAY)) ?? first;
   // 7-day change: against the last close on or before a week before the latest
   const weekAgo = [...points].reverse().find(p => p.at <= last.at - 7 * DAY) ?? first;
   const pct = from => ((last.close - from.close) / from.close) * 100;
@@ -39,10 +41,12 @@ const fetchIndexSummary = async ({ id, label, symbol }) => {
     id,
     label,
     last: last.close,
+    change1dPct: pct(dayBefore),
     change7dPct: pct(weekAgo),
     change3mPct: pct(first),
     // The closes each figure compares, so the panel can say exactly what it shows
     closeAt: new Date(last.at).toISOString(),
+    dayBeforeAt: new Date(dayBefore.at).toISOString(),
     weekAgoAt: new Date(weekAgo.at).toISOString(),
     from: new Date(first.at).toISOString()
   };

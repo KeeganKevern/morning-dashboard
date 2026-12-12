@@ -47,6 +47,7 @@
 <script setup>
 const FLICK_MS = 10 * 1000;
 const PERIODS = [
+  { key: '1d', short: '1 day', field: 'change1dPct', sinceField: 'dayBeforeAt' },
   { key: '7d', short: '7 days', field: 'change7dPct', sinceField: 'weekAgoAt' },
   { key: '3m', short: '3 months', field: 'change3mPct', sinceField: 'from' }
 ];
@@ -54,7 +55,7 @@ const PERIODS = [
 const { data, loading } = usePolled('/api/stocks', 60 * MINUTE);
 const indices = computed(() => data.value?.indices ?? []);
 
-// Flick between the 7-day and 3-month change
+// Flick between the 1-day, 7-day and 3-month change
 const periodIndex = useRotation(() => PERIODS.length, FLICK_MS);
 const period = computed(() => PERIODS[periodIndex.value]);
 
