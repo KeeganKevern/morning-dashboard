@@ -46,6 +46,7 @@ export const summariseTracker = (valueRanges, tabs, todayDate) => {
   const interviews = [];
   const applied = [];
   let appliedTotal = 0;
+  let offers = 0;
 
   valueRanges.forEach((range, i) => {
     const [header, ...rows] = range.values || [];
@@ -57,6 +58,7 @@ export const summariseTracker = (valueRanges, tabs, todayDate) => {
       const status = (row[cStatus] || '').trim();
       const item = { title: row[cTitle] || '', employer: row[cEmployer] || '', tab: tabs[i] };
       if (SENT.test(status)) appliedTotal++;
+      if (/^offer/i.test(status)) offers++;
       if (status === 'To review') {
         review.push({ ...item, days: daysSince(lastActivity(row[cNotes], row[cFound])) });
       } else if (status === 'Interview') {
@@ -74,5 +76,5 @@ export const summariseTracker = (valueRanges, tabs, todayDate) => {
   interviews.sort(oldestFirst);
   applied.sort((a, b) => a.days - b.days);
 
-  return { review, interviews, applied, appliedTotal, recentDays: RECENT_DAYS };
+  return { review, interviews, applied, appliedTotal, offers, recentDays: RECENT_DAYS };
 };
