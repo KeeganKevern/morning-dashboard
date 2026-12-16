@@ -80,6 +80,11 @@ describe('summariseTracker', () => {
     expect(out.appliedTotal).toBe(5);
   });
 
+  it('counts rows with an Offer status across tabs', () => {
+    const out = summarise([row('a', 'Offer'), row('b', 'Interview')], [row('c', ' offer '), row('d', 'Rejected')]);
+    expect(out.offers).toBe(2);
+  });
+
   it('lists to-review and interview rows oldest first, undatable last, with their tab', () => {
     const out = summarise(
       [row('new', 'To review', '2026-12-03: x'), row('none', 'To review')],
@@ -101,7 +106,7 @@ describe('summariseTracker', () => {
 
   it('skips an empty tab', () => {
     expect(summariseTracker([{}, { values: [] }], ['Office', 'Careers'], TODAY)).toEqual({
-      review: [], interviews: [], applied: [], appliedTotal: 0, recentDays: 14
+      review: [], interviews: [], applied: [], appliedTotal: 0, offers: 0, recentDays: 14
     });
   });
 });

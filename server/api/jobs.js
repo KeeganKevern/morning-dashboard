@@ -4,7 +4,7 @@
 //   - Interviews: rows with Status "Interview"
 //   - Applied:   rows with Status "Applied" that were applied for in the last 14 days
 // plus appliedTotal: every application ever sent (Applied, To chase, Rejected,
-// Interview or Offer), however long ago.
+// Interview or Offer), however long ago, and offers: rows with Status "Offer".
 import { summariseTracker } from '../lib/jobs.js';
 import { ukDate } from '../lib/ukTime.js';
 

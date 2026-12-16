@@ -6,6 +6,7 @@
       <h3 class="today-label !mb-0">Applications</h3>
       <span><b class="text-[1.4rem]">{{ source.data.value.review.length }}</b> to review</span>
       <span><b class="text-[1.4rem]">{{ source.data.value.interviews.length }}</b> interviews</span>
+      <span><b class="text-[1.4rem]">{{ source.data.value.offers ?? 0 }}</b> {{ source.data.value.offers === 1 ? 'offer' : 'offers' }}</span>
       <span><b class="text-[1.4rem]">{{ source.data.value.applied.length }}</b> in {{ source.data.value.recentDays }} days</span>
       <span class="text-zinc-400">{{ source.data.value.appliedTotal ?? '?' }} total</span>
     </div>
