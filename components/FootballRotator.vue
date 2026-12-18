@@ -42,8 +42,6 @@
 import FootballNextMatch from './FootballNextMatch.vue';
 import FootballLastMatch from './FootballLastMatch.vue';
 
-const ROTATE_MS = 15 * 1000;
-
 const props = defineProps({
   data: { type: Object, required: true }
 });
@@ -65,7 +63,7 @@ const cards = computed(() => {
 });
 
 // A card can appear or disappear on refresh (England)
-const index = useRotation(() => cards.value.length, ROTATE_MS);
+const index = useRotation(() => cards.value.length, SLOTS.cards);
 const current = computed(() => cards.value[index.value] ?? {});
 </script>
 
