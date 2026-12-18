@@ -37,8 +37,6 @@
 <script setup>
 import AutoScroll from '../AutoScroll.vue';
 
-const SLIDE_MS = 10 * 1000;
-
 const props = defineProps({
   // The usePolled source for /api/timetree
   source: { type: Object, required: true }
@@ -48,7 +46,7 @@ const days = computed(() => [
   { label: 'Today', events: props.source.data.value?.events ?? [] },
   { label: 'Tomorrow', events: props.source.data.value?.tomorrow ?? [] }
 ]);
-const index = useRotation(() => days.value.length, SLIDE_MS);
+const index = useRotation(() => days.value.length, SLOTS.calendar);
 const day = computed(() => days.value[index.value]);
 
 const when = e => (e.allDay ? 'All day' : e.endTime ? `${e.time}–${e.endTime}` : e.time);

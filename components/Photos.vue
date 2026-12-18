@@ -19,8 +19,6 @@
 </template>
 
 <script setup>
-const CHANGE_MS = MINUTE;
-
 // The folder list is checked hourly, so new photos appear within the hour
 const { data, error, loading } = usePolled('/api/photos', 60 * MINUTE);
 
@@ -32,36 +30,58 @@ const current = ref(null);
 const photoUrl = name => `/api/photos/${encodeURIComponent(name)}`;
 
 // A random photo, never the same one twice in a row. It is downloaded and
-// decoded before it is shown, so the fade doesn't stall the scrolling
+// decoded ahead of time, so the swap at its second of the minute (see
+// app/utils/schedule.js) is instant and the fade doesn't stall the scrolling
 // widgets while a Pi 3 decodes the JPEG mid-animation.
-let picking = false;
-const pickNext = async () => {
+const chooseNext = () => {
   const names = data.value?.photos ?? [];
-  if (!names.length) return (current.value = null);
-  if (picking) return;
+  if (!names.length) return null;
   const others = names.length > 1 ? names.filter(n => n !== current.value) : names;
-  const next = others[Math.floor(Math.random() * others.length)];
-  picking = true;
+  return others[Math.floor(Math.random() * others.length)];
+};
+
+const load = async name => {
   try {
     const img = new Image();
-    img.src = photoUrl(next);
+    img.src = photoUrl(name);
     await img.decode();
   } catch {
     // Show it anyway; the <img> reports its own failure
-  } finally {
-    picking = false;
   }
+};
+
+// The first photo, as soon as the list arrives or if the shown one was removed
+let picking = false;
+const pickNow = async () => {
+  const next = chooseNext();
+  if (!next) return (current.value = null);
+  if (picking) return;
+  picking = true;
+  await load(next);
+  picking = false;
   current.value = next;
 };
 
-// First photo as soon as the list arrives, or if the shown one was removed
+let upNext = null; // { name, ready }
+const preload = () => {
+  const name = chooseNext();
+  if (name) upNext = { name, ready: load(name) };
+};
+
+const swap = async () => {
+  if (!upNext) return pickNow();
+  const { name, ready } = upNext;
+  upNext = null;
+  await ready;
+  if (data.value?.photos?.includes(name)) current.value = name;
+};
+
 watch(data, () => {
-  if (!current.value || !data.value?.photos?.includes(current.value)) pickNext();
+  if (!current.value || !data.value?.photos?.includes(current.value)) pickNow();
 });
 
-let timer = null;
-onMounted(() => { timer = setInterval(pickNext, CHANGE_MS); });
-onBeforeUnmount(() => clearInterval(timer));
+useBeat({ every: SLOTS.photo.every, at: SLOTS.photo.at - PHOTO_PRELOAD_LEAD_MS }, preload);
+useBeat(SLOTS.photo, swap);
 </script>
 
 <style>

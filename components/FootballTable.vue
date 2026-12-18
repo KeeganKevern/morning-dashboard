@@ -66,9 +66,8 @@ const props = defineProps({
 
 // Show 10 teams at a time, sliding between 1–10 and 11–20 every 30 seconds
 const PAGE_SIZE = 10;
-const SLIDE_MS = 30 * 1000;
 
-const { page, rows } = usePages(toRef(() => props.table), PAGE_SIZE, SLIDE_MS);
+const { page, rows } = usePages(toRef(() => props.table), PAGE_SIZE, SLOTS.table);
 </script>
 
 <style>

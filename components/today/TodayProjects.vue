@@ -21,7 +21,7 @@ const props = defineProps({
 });
 
 const projectList = computed(() => props.source.data.value?.projects ?? []);
-const { page: stepPage, rows: stepRows } = usePages(projectList, 2, 15 * 1000);
+const { page: stepPage, rows: stepRows } = usePages(projectList, 2, SLOTS.projects);
 </script>
 
 <style>

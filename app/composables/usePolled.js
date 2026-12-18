@@ -18,6 +18,9 @@ export function usePolled(url, intervalMs) {
   const updatedAt = ref(null);
   let timer = null;
   let stopped = false;
+  // The first repeat waits a little longer, a different amount for each source
+  // (app/utils/schedule.js), so the refreshes don't all redraw the screen together
+  let skew = refreshSkew(url);
 
   const refresh = async () => {
     try {
@@ -39,7 +42,8 @@ export function usePolled(url, intervalMs) {
   const loop = async () => {
     await refresh();
     if (stopped) return;
-    timer = setTimeout(loop, error.value ? Math.min(RETRY_AFTER, intervalMs) : intervalMs);
+    timer = setTimeout(loop, (error.value ? Math.min(RETRY_AFTER, intervalMs) : intervalMs) + skew);
+    skew = 0;
   };
 
   onMounted(loop);
