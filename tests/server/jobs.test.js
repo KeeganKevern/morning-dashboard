@@ -104,6 +104,16 @@ describe('summariseTracker', () => {
     expect(out.interviews).toEqual([{ title: 'Designer', employer: 'Acme', tab: 'Remote', days: null }]);
   });
 
+  it('skips a tab that has no Title and Status columns', () => {
+    const out = summariseTracker(
+      [{ values: [['Notes'], ['Interview']] }, { values: [['Title', 'Status'], ['Designer', 'Interview']] }],
+      ['Summary', 'Remote'],
+      TODAY
+    );
+    expect(out.interviews.map(x => x.tab)).toEqual(['Remote']);
+    expect(out.appliedTotal).toBe(1);
+  });
+
   it('skips an empty tab', () => {
     expect(summariseTracker([{}, { values: [] }], ['Office', 'Careers'], TODAY)).toEqual({
       review: [], interviews: [], applied: [], appliedTotal: 0, offers: 0, recentDays: 14

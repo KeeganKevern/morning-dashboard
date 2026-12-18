@@ -1,18 +1,10 @@
 // Met Office weather warnings for the top of the Today panel, from the
 // region's RSS feed (no key). Yorkshire & Humber unless MET_OFFICE_REGION
 // says otherwise (e.g. UK, to see the whole country).
+import { tagText as tag } from '../lib/xml.js';
 
-const FEED = 'https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region';
+const FEED ='https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region';
 const CACHE_MS = 10 * 60 * 1000;
-
-const decode = s => s
-  .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-  .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-  .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
-  .replace(/\s+/g, ' ')
-  .trim();
-
-const tag = (xml, name) => decode(xml.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)</${name}>`, 'i'))?.[1] ?? '');
 
 // "Yellow warning of rain affecting South West England: Cornwall, Devon
 //  valid from 0600 Sun 22 Nov to 2359 Sun 22 Nov"

@@ -53,7 +53,7 @@ npm run dev             # http://localhost:3000
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | A Google OAuth client of type "Desktop app", in a Cloud project with the Tasks, Sheets, and Drive APIs enabled. One read-only sign-in covers all three. |
 | `GOOGLE_REFRESH_TOKEN` | Made with `node scripts/get-google-refresh-token.js` (see [Renewing the tokens](#renewing-the-tokens)) |
 | `GOOGLE_REFRESH_TOKEN_2` | Optional. A second Google account whose open tasks join the Today panel's Urgent and To do lists. Read-only Tasks only. Made with `node scripts/get-google-refresh-token.js --account 2`. If only one account can be reached, the other's tasks are shown with a note that some are missing. |
-| `JOB_TRACKER_SHEET_ID` | The job tracker Google Sheet's ID (from its URL). All five tabs are read. |
+| `JOB_TRACKER_SHEET_ID` | The job tracker Google Sheet's ID (from its URL). Every tab that has Title and Status columns is read, and a new tab is picked up within the hour. |
 | `PHOTOS_FOLDER_ID` | The shared Drive "Dashboard Photos" folder's ID (from its URL) |
 | `PHOTOS_DIR` | Optional, used only without `PHOTOS_FOLDER_ID`: a local folder of jpg, png, or webp photos |
 | `ATLASSIAN_EMAIL`, `ATLASSIAN_API_TOKEN` | A read-only scoped Confluence API token and the account email it belongs to |

@@ -53,6 +53,8 @@ export const summariseTracker = (valueRanges, tabs, todayDate) => {
     if (!header) return;
     const col = name => header.indexOf(name);
     const [cTitle, cEmployer, cFound, cStatus, cNotes] = ['Title', 'Employer', 'Date found', 'Status', 'Notes'].map(col);
+    // Not a job list (a notes or summary tab): leave it out
+    if (cTitle === -1 || cStatus === -1) return;
 
     for (const row of rows) {
       const status = (row[cStatus] || '').trim();
