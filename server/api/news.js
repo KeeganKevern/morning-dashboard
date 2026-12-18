@@ -2,6 +2,7 @@
 // Top line: world and local news. Bottom line: interests. Each line takes a
 // few recent items per feed and interleaves its categories.
 import { DAY } from '../lib/ukTime.js';
+import { tagText } from '../lib/xml.js';
 
 const FEEDS = [
   // keepOrder: the BBC lists its lead stories first, so take those, not the newest
@@ -22,22 +23,6 @@ const MAX_AGE_MS = DAY;
 const CACHE_MS = 5 * 60 * 1000;
 
 // --- A small RSS/Atom reader: titles, links and dates are all we need ---
-
-const decode = s => s
-  .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-  .replace(/<[^>]+>/g, '')
-  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-  .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
-  .replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'")
-  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
-  .replace(/&amp;/g, '&')
-  .replace(/\s+/g, ' ')
-  .trim();
-
-const tagText = (xml, name) => {
-  const m = xml.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)</${name}>`, 'i'));
-  return m ? decode(m[1]) : '';
-};
 
 const parseFeed = xml => {
   const blocks = xml.match(/<(item|entry)\b[\s\S]*?<\/\1>/gi) || [];

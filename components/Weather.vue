@@ -76,8 +76,5 @@ const { data: weather, loading, error: fetchError } = usePolled('/api/weather', 
 const error = computed(() => (fetchError.value ? 'Failed to load weather' : null));
 
 // "Sat 5 Dec"
-const shortDate = iso =>
-  new Date(`${iso}T12:00:00Z`)
-    .toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
-    .replace(',', '');
+const shortDate = weekdayDayMonth;
 </script>

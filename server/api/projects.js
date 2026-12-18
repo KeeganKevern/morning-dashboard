@@ -2,6 +2,7 @@
 // "Progress Overview: <Project>" pages in Confluence (read-only; kk-update-docs
 // stays the only writer). Every active project, freshest next step first.
 import { DAY } from '../lib/ukTime.js';
+import { xmlText } from '../lib/xml.js';
 
 const PROJECTS_FOLDER = '15794197'; // KP > Projects
 const WARN_DAYS = 14;
@@ -14,12 +15,8 @@ const baseUrl = () => {
   return `https://${ATLASSIAN_SITE}/wiki`;
 };
 
-const text = html => html
-  .replace(/<[^>]+>/g, ' ')
-  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"')
-  .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-  .replace(/\s+/g, ' ')
-  .trim();
+// Each tag becomes a space, so neighbouring paragraphs don't run together
+const text = html => xmlText(html, ' ');
 
 // "<strong>Next step:</strong> Do X. <em>(set </em><time datetime="2026-11-19" />..."
 const parseNextStep = body => {

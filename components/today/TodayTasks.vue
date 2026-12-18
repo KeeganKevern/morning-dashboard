@@ -51,9 +51,6 @@ const urgentWhen = t => {
   if (d === -1) return '1 day late';
   if (d === 0) return 'Today';
   if (d === 1) return 'Tomorrow';
-  const weekday = new Date(`${t.due}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
-  return `${weekday} · in ${d} days`;
+  return `${weekdayName(t.due)} · in ${d} days`;
 };
-// "14 Dec"
-const dayMonth = iso => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 </script>

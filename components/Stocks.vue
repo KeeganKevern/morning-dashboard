@@ -61,7 +61,7 @@ const period = computed(() => PERIODS[periodIndex.value]);
 
 const formatNumber = n => n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // Market dates are the trading day, so read them in UTC: "13 Nov"
-const shortDate = iso => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '?');
+const shortDate = iso => (iso ? dayMonth(iso) : '?');
 </script>
 
 <style>
