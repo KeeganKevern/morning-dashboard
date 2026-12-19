@@ -51,12 +51,11 @@ const { data: footData, error: footballError, loading: footballLoading } = usePo
 const status = useRefreshStatus();
 
 // Keep the header date right if the dashboard is left on past midnight
-let dateTimer = null;
-onMounted(() => {
-  titleDate.value = createTitleDate();
-  dateTimer = setInterval(() => (titleDate.value = createTitleDate()), MINUTE);
-});
-onBeforeUnmount(() => clearInterval(dateTimer));
+onMounted(() => { titleDate.value = createTitleDate(); });
+useInterval(() => (titleDate.value = createTitleDate()), MINUTE);
+
+// Pause the page while the Pi's picture is off
+useScreenWatcher();
 
 function createTitleDate() {
   const d = new Date();

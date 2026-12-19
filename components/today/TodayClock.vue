@@ -33,14 +33,10 @@ const digits = computed(() => clockDigits(now.value));
 const label = computed(() => `${digits.value[0]}${digits.value[1]}:${digits.value[2]}${digits.value[3]}`);
 const shift = computed(() => SHIFTS[Math.floor(now.value.getMinutes() / 5) % SHIFTS.length]);
 
-let timer = null;
-onMounted(() => {
-  now.value = new Date();
-  // Only redraws when the minute changes
-  timer = setInterval(() => {
-    const next = new Date();
-    if (next.getMinutes() !== now.value.getMinutes()) now.value = next;
-  }, 1000);
-});
-onBeforeUnmount(() => clearInterval(timer));
+onMounted(() => { now.value = new Date(); });
+// Only redraws when the minute changes; stops while the picture is off
+useInterval(() => {
+  const next = new Date();
+  if (!now.value || next.getMinutes() !== now.value.getMinutes()) now.value = next;
+}, 1000);
 </script>
