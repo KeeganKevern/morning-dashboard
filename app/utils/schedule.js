@@ -3,11 +3,11 @@
 // change is pinned to a second of the wall-clock minute (`at`), repeating every
 // `every` ms, and the seconds below are spread at least 2 s apart:
 //
-//   :00 clock    :03 stocks     :05 projects   :08 calendar   :11 football cards
-//   :13 stocks   :15 table      :18 calendar   :20 projects   :23 stocks
-//   :26 cards    :28 calendar   :30 photo      :33 stocks     :35 projects
+//   :00 clock    :03 stocks     :05 band       :08 calendar   :11 football cards
+//   :13 stocks   :15 table      :18 calendar   :20 band       :23 stocks
+//   :26 cards    :28 calendar   :30 photo      :33 stocks     :35 band
 //   :38 calendar :41 cards      :43 stocks     :45 table      :48 calendar
-//   :50 projects :53 stocks     :56 cards      :58 calendar
+//   :50 band     :53 stocks     :56 cards      :58 calendar
 //
 // The clock's digits change on the minute (:00) and are not scheduled here; its
 // second is only reserved. Change a slot and tests/app/schedule.test.js checks
@@ -16,7 +16,7 @@ const SECOND = 1000;
 
 export const SLOTS = {
   stocks: { every: 10 * SECOND, at: 3 * SECOND },
-  projects: { every: 15 * SECOND, at: 5 * SECOND },
+  band: { every: 15 * SECOND, at: 5 * SECOND },
   calendar: { every: 10 * SECOND, at: 8 * SECOND },
   cards: { every: 15 * SECOND, at: 11 * SECOND },
   table: { every: 30 * SECOND, at: 15 * SECOND },

@@ -15,8 +15,7 @@
       <TodayTasks :source="tasks" />
     </div>
 
-    <TodayApplications :source="jobs" />
-    <TodayProjects :source="projects" />
+    <TodayBand :jobs="jobs" :projects="projects" />
   </div>
 </template>
 
@@ -25,8 +24,7 @@ import TodayWarnings from './today/TodayWarnings.vue';
 import TodayClock from './today/TodayClock.vue';
 import TodayCalendar from './today/TodayCalendar.vue';
 import TodayTasks from './today/TodayTasks.vue';
-import TodayApplications from './today/TodayApplications.vue';
-import TodayProjects from './today/TodayProjects.vue';
+import TodayBand from './today/TodayBand.vue';
 
 // All polling lives here (the header needs the projects data too); the sections only display it
 const events = usePolled('/api/timetree', 15 * MINUTE);
