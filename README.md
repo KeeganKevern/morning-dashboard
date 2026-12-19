@@ -30,6 +30,7 @@ The Pi can't switch its own power on, so it stays on and controls the TV over HD
 - **05:00:** the TimeTree export runs again.
 - **Screen windows** (`DASHBOARD_SCREEN_TIMES`, now `04:55-05:30,05:55-06:30,07:55-08:30`): at the start of each window the Pi turns its picture on, wakes the TV, and switches it to HDMI 3. At the end it puts the TV on standby, but only if the TV is still showing the Pi.
 - **Any other time:** the picture is off. Picking HDMI 3 on the TV turns it on until the TV moves to another input or goes to standby. Turning the TV on by itself never makes the Pi take over.
+- **While the picture is off** the page pauses itself: it asks `/api/screen` (which reads the state `screen-schedule.sh` keeps in RAM) every 10 seconds, and when the picture is off it stops every data refresh, rotation, clock and CSS animation. It starts again 2 minutes before each window, so the data is fresh when the picture comes on, and within about 20 seconds of HDMI 3 being picked. A page started while the picture is off still loads once. On a PC, with no state file, it never pauses; to try it, set `SCREEN_STATE_FILE` to a file containing `off` or `on`.
 
 To test a time without waiting, run this on the Pi: `SCREEN_NOW=05:00 bash ~/screen-schedule.sh`.
 

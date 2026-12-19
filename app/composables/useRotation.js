@@ -1,18 +1,12 @@
 // An index that steps round `count` items. `count` is a ref or a getter. `slot`
 // is the widget's entry in app/utils/schedule.js, which fixes the second of the
-// minute it steps on; without one it steps every `slot` ms from mount.
+// minute it steps on. It stops stepping while the Pi's picture is off.
 export const useRotation = (count, slot) => {
   const index = ref(0);
   // A refresh can shorten the list; never sit on an item that no longer exists
   watch(() => toValue(count), n => { if (index.value >= n) index.value = 0; });
   const step = () => (index.value = (index.value + 1) % Math.max(1, toValue(count)));
-  if (typeof slot === 'number') {
-    let timer = null;
-    onMounted(() => { timer = setInterval(step, slot); });
-    onBeforeUnmount(() => clearInterval(timer));
-  } else {
-    useBeat(slot, step);
-  }
+  useBeat(slot, step);
   return index;
 };
 

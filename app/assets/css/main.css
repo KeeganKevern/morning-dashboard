@@ -124,3 +124,11 @@ body {
   --color-blue-400: #ffa366;
   --color-amber-400: #fcd34d;
 }
+
+/* While the Pi's picture is off (app/composables/useScreen.js sets this) the
+   ticker and the scrolling lists stand still instead of animating unseen */
+html[data-screen='off'] *,
+html[data-screen='off'] *::before,
+html[data-screen='off'] *::after {
+  animation-play-state: paused !important;
+}

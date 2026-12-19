@@ -48,7 +48,6 @@ const isNew = item => now.value - new Date(item.published).getTime() < NEW_FOR_M
 const track = ref(null);
 const duration = ref(120);
 let observer = null;
-let clock = null;
 
 const measure = () => {
   if (track.value) duration.value = Math.max(20, track.value.scrollWidth / 2 / PIXELS_PER_SECOND);
@@ -64,8 +63,8 @@ watch(track, el => {
 });
 watch(() => props.items, () => nextTick(measure));
 
-onMounted(() => { clock = setInterval(() => (now.value = Date.now()), 60 * 1000); });
-onBeforeUnmount(() => { observer?.disconnect(); clearInterval(clock); });
+useInterval(() => (now.value = Date.now()), 60 * 1000);
+onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <style>

@@ -16,8 +16,11 @@ export function usePolled(url, intervalMs) {
   const error = ref(null);
   const loading = ref(true); // true only until the first response
   const updatedAt = ref(null);
+  const screenRunning = useScreenRunning();
   let timer = null;
   let stopped = false;
+  let mounted = false;
+  let run = 0; // each pass of loop() takes the next number; only the latest may schedule
   // The first repeat waits a little longer, a different amount for each source
   // (app/utils/schedule.js), so the refreshes don't all redraw the screen together
   let skew = refreshSkew(url);
@@ -40,13 +43,24 @@ export function usePolled(url, intervalMs) {
   };
 
   const loop = async () => {
+    const mine = ++run;
     await refresh();
-    if (stopped) return;
+    // Stopped, paused while the picture is off, or superseded by a newer pass
+    if (stopped || !screenRunning.value || mine !== run) return;
     timer = setTimeout(loop, (error.value ? Math.min(RETRY_AFTER, intervalMs) : intervalMs) + skew);
     skew = 0;
   };
 
-  onMounted(loop);
+  onMounted(() => { mounted = true; loop(); });
+
+  // While the picture is off nothing is fetched. When the page starts again (a
+  // little before a window, or the dashboard picked on the TV) every source
+  // refreshes at once, a second apart so they don't all land together.
+  watch(screenRunning, on => {
+    clearTimeout(timer);
+    run++;
+    if (on && mounted && !stopped) timer = setTimeout(loop, refreshSkew(url) / 2);
+  });
 
   onBeforeUnmount(() => {
     stopped = true;
