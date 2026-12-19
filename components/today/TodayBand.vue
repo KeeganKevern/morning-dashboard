@@ -1,15 +1,15 @@
 <template>
   <!-- The bottom of the Today card: one project's next step, with the job status
        in a strip beside it. The two change together, on one beat. -->
-  <div class="flex h-[96px] gap-[15px]">
+  <div class="flex h-[192px] gap-[15px]">
     <section class="today-box flex min-w-0 flex-1 flex-col justify-center">
       <p v-if="!project" class="note" :class="projects.data.value ? 'text-zinc-500' : tone(projects)">
         {{ projects.data.value ? 'No active next steps' : status(projects, 'Loading projects...') }}
       </p>
       <Transition v-else name="band-fade" mode="out-in">
         <div :key="project.project">
-          <span class="mb-1 block truncate text-[0.7rem] uppercase tracking-widest text-zinc-400">{{ project.project }}</span>
-          <p class="line-clamp-2 text-[1rem] leading-[1.28] text-zinc-50">{{ project.step }}</p>
+          <span class="mb-2 block truncate text-[0.8rem] uppercase tracking-widest text-zinc-400">{{ project.project }}</span>
+          <p class="line-clamp-4 text-[1.35rem] leading-[1.28] text-zinc-50">{{ project.step }}</p>
         </div>
       </Transition>
     </section>
@@ -75,7 +75,7 @@ const statusIndex = computed(() => tick.value % JOB_STATUSES.length);
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 6px;
   opacity: 0;
   transition: opacity 0.4s ease;
 }
@@ -83,7 +83,7 @@ const statusIndex = computed(() => tick.value % JOB_STATUSES.length);
   opacity: 1;
 }
 .job-stat b {
-  font-size: 2.2rem;
+  font-size: 3.4rem;
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
