@@ -37,6 +37,11 @@ export const lastActivity = (notes, found) => {
   return Number.isNaN(f) ? null : f;
 };
 
+// Tab names from the Sheets metadata, leaving out hidden tabs
+export const visibleTabs = sheets => (sheets ?? [])
+  .filter(s => !s.properties.hidden)
+  .map(s => s.properties.title);
+
 // valueRanges is the Sheets batchGet answer, one per name in `tabs`, each with
 // its header row first; todayDate is YYYY-MM-DD
 export const summariseTracker = (valueRanges, tabs, todayDate) => {

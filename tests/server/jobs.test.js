@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appliedDate, lastActivity, lineDate, summariseTracker } from '../../server/lib/jobs.js';
+import { appliedDate, lastActivity, lineDate, summariseTracker, visibleTabs } from '../../server/lib/jobs.js';
 
 const TODAY = '2026-12-04';
 const utc = day => Date.parse(`${day}T00:00:00Z`);
@@ -39,6 +39,20 @@ describe('dates in the notes', () => {
     expect(lastActivity('2026-11-09: b\n2026-11-02: a', '2026-10-01')).toBe(utc('2026-11-09'));
     expect(lastActivity('', '2026-10-01')).toBe(utc('2026-10-01'));
     expect(lastActivity('', '')).toBeNull();
+  });
+});
+
+describe('visibleTabs', () => {
+  it('leaves out hidden tabs', () => {
+    const sheets = [
+      { properties: { title: 'Electrical' } },
+      { properties: { title: 'Office', hidden: true } }
+    ];
+    expect(visibleTabs(sheets)).toEqual(['Electrical']);
+  });
+
+  it('copes with no metadata', () => {
+    expect(visibleTabs(undefined)).toEqual([]);
   });
 });
 
