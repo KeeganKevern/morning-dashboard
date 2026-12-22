@@ -7,13 +7,12 @@
       v-else
       ref="track"
       class="ticker-track absolute inset-y-0 left-0 flex items-center whitespace-nowrap"
-      :style="{ animationDuration: `${duration}s` }"
     >
       <div v-for="copy in 2" :key="copy" class="flex items-center" :aria-hidden="copy === 2">
         <span v-for="item in items" :key="`${copy}-${item.tag}-${item.title}`" class="flex items-center text-sm">
           <span class="text-[0.6rem] font-semibold tracking-wider" :class="TAG_COLOURS[item.tag] ?? 'text-zinc-400'">{{ item.tag }}</span>
           <span v-if="isNew(item)" class="ml-1.5 rounded bg-red-600 px-1 text-[0.55rem] font-bold leading-4 text-white">NEW</span>
-          <span class="ml-2 text-zinc-100">{{ item.title }}</span>
+          <span class="ml-2 text-zinc-100" :data-key="`${item.tag}-${item.title}`">{{ item.title }}</span>
           <span class="mx-5 text-zinc-600">•</span>
         </span>
       </div>
@@ -47,24 +46,55 @@ const props = defineProps({
 const now = ref(Date.now());
 const isNew = item => now.value - new Date(item.published).getTime() < NEW_FOR_MS;
 
-// Keep a steady reading speed whatever the content length
+// Keep a steady reading speed whatever the content length. The animation's
+// position is a share of that length, so a change of length would make the text
+// jump: note which headline is on screen first, then put it back where it was.
+// The duration is set here, not bound in the template, so both happen together.
 const track = ref(null);
-const duration = ref(120);
 let observer = null;
+let loop = null; // { width, seconds } the animation is running with
+let anchor = null;
+
+const scroll = () => track.value?.getAnimations?.()[0];
+const titles = () => [...track.value.firstElementChild.querySelectorAll('[data-key]')]
+  .map(el => ({ key: el.dataset.key, left: el.offsetLeft }));
+
+// How far the loop has scrolled, in the pixels of the width it's running with
+const position = () => {
+  const ms = loop.seconds * 1000;
+  return (((scroll()?.currentTime ?? 0) % ms) / ms) * loop.width;
+};
 
 const measure = () => {
-  if (track.value) duration.value = Math.max(20, track.value.scrollWidth / 2 / PIXELS_PER_SECOND);
+  if (!track.value) return;
+  const width = track.value.scrollWidth / 2;
+  if (!anchor && loop) {
+    if (width === loop.width) return;
+    anchor = anchorAt(titles(), position(), loop.width); // e.g. a font loading
+  }
+  const seconds = Math.max(20, width / PIXELS_PER_SECOND);
+  track.value.style.animationDuration = `${seconds}s`;
+  const animation = scroll();
+  if (anchor && animation) animation.currentTime = (positionFor(anchor, titles(), width) / width) * seconds * 1000;
+  loop = { width, seconds };
+  anchor = null;
 };
+
+// Runs before new headlines or a dropped NEW badge reach the page, and after
+onBeforeUpdate(() => {
+  if (track.value && loop) anchor = anchorAt(titles(), position(), loop.width);
+});
+onUpdated(measure);
 
 watch(track, el => {
   observer?.disconnect();
+  loop = anchor = null;
   if (el) {
     observer = new ResizeObserver(measure);
     observer.observe(el);
     measure();
   }
-});
-watch(() => props.items, () => nextTick(measure));
+}, { flush: 'post' });
 
 useInterval(() => (now.value = Date.now()), 60 * 1000);
 onBeforeUnmount(() => observer?.disconnect());
