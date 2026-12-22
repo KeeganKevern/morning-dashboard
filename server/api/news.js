@@ -6,17 +6,23 @@ import { tagText } from '../lib/xml.js';
 
 const FEEDS = [
   // keepOrder: the BBC lists its lead stories first, so take those, not the newest
-  { line: 'top', tag: 'NEWS', limit: 6, keepOrder: true, url: 'https://feeds.bbci.co.uk/news/rss.xml' },
-  { line: 'top', tag: 'YORK', limit: 2, url: 'https://feeds.bbci.co.uk/news/england/york_and_north_yorkshire/rss.xml' },
+  { line: 'top', tag: 'NEWS', limit: 10, keepOrder: true, url: 'https://feeds.bbci.co.uk/news/rss.xml' },
+  // Al Jazeera's one feed mixes in video clips and sport, which are left out
+  { line: 'top', tag: 'AJ', limit: 4, skip: /\/(video|sports)\//, url: 'https://www.aljazeera.com/xml/rss/all.xml' },
+  { line: 'top', tag: 'YORK', limit: 4, url: 'https://feeds.bbci.co.uk/news/england/york_and_north_yorkshire/rss.xml' },
+  { line: 'top', tag: 'PRESS', limit: 3, url: 'https://www.yorkpress.co.uk/news/rss/' },
   { line: 'bottom', tag: 'LFC', limit: 3, url: 'https://feeds.bbci.co.uk/sport/football/teams/liverpool/rss.xml' },
-  { line: 'bottom', tag: 'PL', limit: 3, url: 'https://feeds.bbci.co.uk/sport/football/premier-league/rss.xml' },
-  // MCN posts in bursts and not at weekends, so it gets a longer window
-  { line: 'bottom', tag: 'BIKE', limit: 2, maxAge: 3 * DAY, url: 'https://www.motorcyclenews.com/news/rss/' },
+  // The BBC's Liverpool feed can go a day with nothing, so the Echo fills the places it leaves
+  { line: 'bottom', tag: 'LFC', limit: 3, topUp: true, url: 'https://www.liverpoolecho.co.uk/all-about/liverpool-fc?service=rss' },
+  { line: 'bottom', tag: 'PL', limit: 4, url: 'https://feeds.bbci.co.uk/sport/football/premier-league/rss.xml' },
+  { line: 'bottom', tag: 'BIZ', limit: 3, url: 'https://feeds.bbci.co.uk/news/business/rss.xml' },
+  { line: 'bottom', tag: 'RAIL', limit: 2, url: 'https://www.railtechnologymagazine.com/rss.xml' },
   // Current± and Electrical Review have no RSS feed; these are the nearest equivalents
-  { line: 'bottom', tag: 'ELEC', limit: 2, url: 'https://www.energylivenews.com/feed/' },
-  { line: 'bottom', tag: 'ELEC', limit: 2, url: 'https://www.electricaltimes.co.uk/feed/' },
-  { line: 'bottom', tag: 'AI', limit: 2, url: 'https://the-decoder.com/feed/' },
-  { line: 'bottom', tag: 'AI', limit: 2, url: 'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml' }
+  { line: 'bottom', tag: 'ELEC', limit: 3, url: 'https://www.energylivenews.com/feed/' },
+  // Electrical Times can go days without posting, so it gets a longer window
+  { line: 'bottom', tag: 'ELEC', limit: 3, maxAge: 7 * DAY, url: 'https://www.electricaltimes.co.uk/feed/' },
+  { line: 'bottom', tag: 'AI', limit: 3, url: 'https://the-decoder.com/feed/' },
+  { line: 'bottom', tag: 'AI', limit: 3, url: 'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml' }
 ];
 
 const MAX_AGE_MS = DAY;
@@ -41,12 +47,12 @@ const fetchFeed = async feed => {
     retry: 0
   });
   const cutoff = Date.now() - (feed.maxAge ?? MAX_AGE_MS);
-  const recent = parseFeed(xml).filter(i => i.published.getTime() >= cutoff);
+  const recent = parseFeed(xml)
+    .filter(i => i.published.getTime() >= cutoff && !feed.skip?.test(i.link));
   if (!feed.keepOrder) recent.sort((a, b) => b.published - a.published);
   // The BBC front page can list a story twice, which would waste a place
   const unique = new Map(recent.map(i => [i.title.toLowerCase(), i]));
   return [...unique.values()]
-    .slice(0, feed.limit)
     .map(i => ({ tag: feed.tag, title: i.title, url: i.link, published: i.published.toISOString() }));
 };
 
@@ -77,14 +83,19 @@ export default async () => {
 
   // A story can appear in more than one feed (e.g. Liverpool and Premier League)
   const seen = new Set();
-  const all = results
-    .flatMap((r, i) => (r.status === 'fulfilled' ? r.value.map(item => ({ ...item, line: FEEDS[i].line })) : []))
-    .filter(item => {
+  const all = [];
+  results.forEach((r, i) => {
+    if (r.status !== 'fulfilled') return;
+    const { line, tag, limit, topUp } = FEEDS[i];
+    let room = topUp ? limit - all.filter(item => item.tag === tag).length : limit;
+    for (const item of r.value) {
       const key = item.title.toLowerCase();
-      if (seen.has(key)) return false;
+      if (room <= 0 || seen.has(key)) continue;
       seen.add(key);
-      return true;
-    });
+      all.push({ ...item, line });
+      room--;
+    }
+  });
 
   if (!all.length) {
     if (cache) return cache.data; // keep the last headlines rather than none

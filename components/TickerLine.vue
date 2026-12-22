@@ -27,10 +27,13 @@ const NEW_FOR_MS = 60 * 60 * 1000;
 
 const TAG_COLOURS = {
   NEWS: 'text-blue-400',
+  AJ: 'text-orange-400',
   YORK: 'text-amber-400',
   LFC: 'text-red-400',
   PL: 'text-purple-400',
-  BIKE: 'text-orange-400',
+  PRESS: 'text-pink-400',
+  BIZ: 'text-cyan-400',
+  RAIL: 'text-indigo-300',
   ELEC: 'text-yellow-300',
   AI: 'text-emerald-400'
 };
